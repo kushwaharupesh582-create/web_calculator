@@ -23,9 +23,14 @@ It combines a beautiful glassmorphism design with dynamic rainbow and gold colou
 - **Chain Calculations**  
   – After pressing `=` , pressing an operator automatically uses the last answer as the starting value – just like a physical calculator.
 
-- **Scrollable History**  
-  – Past calculations are stored inside the display.  
-  – Scroll up to review your history; new results auto‑scroll to the bottom, so the display never expands.
+- **Scrollable & Persistent History**  
+  – Past calculations are stored in `localStorage` and restored on reload.  
+  – Click any history entry to reload its expression cleanly, or clear history with `CLR H`.  
+  – Auto‑scrolls to the newest entry so the display stays compact.
+
+- **ANS Recall, Parentheses & Copy Result**  
+  – Use `(` and `)` in Scientific mode for grouped expressions and `ANS` to reuse the last evaluated result.  
+  – Click the result value to copy it directly to your clipboard with instant toast confirmation.
 
 - **Keyboard Support**  
   – Full number pad, operators (`+`, `-`, `*`, `/`, `%`), `Enter` to calculate, `Backspace` to delete, `Esc` to clear all.
@@ -59,3 +64,7 @@ It combines a beautiful glassmorphism design with dynamic rainbow and gold colou
 ---
 
 ## 📂 File Structure
+
+- `index.html` — Calculator layout, top bar clock, display screen, and Basic/Scientific keypads.
+- `cal_style.css` — Glassmorphism theme, dynamic rainbow/gold color animations, toast badge, and responsive grid styling.
+- `cal_script.js` — Expression parser, `localStorage` history persistence, `ANS` recall, click-to-copy, and keyboard shortcuts.

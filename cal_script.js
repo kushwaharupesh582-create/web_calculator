@@ -75,15 +75,43 @@
     setTimeout(() => circle.remove(), 600);
   }
 
-  // --- 5. Calculator Logic Engine (display-only expression) ---
+  // --- 5. Calculator Logic Engine (display-only expression + persistent history) ---
+  const HISTORY_STORAGE_KEY = 'aura_calc_history_v1';
+  const MAX_HISTORY_ITEMS = 30;
   let isEvaluated = false;
   let lastResult = null;
+  let copyToastTimer = null;
   const history = [];
 
   const expressionEl = document.getElementById('expression');
   const resultEl = document.getElementById('result');
   const historyPanel = document.getElementById('history-panel');
   const displayContainer = document.getElementById('display-container');
+  const copyToastEl = document.getElementById('copy-toast');
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        history.push(...parsed.filter(x => typeof x === 'string').slice(-MAX_HISTORY_ITEMS));
+      }
+    } catch (e) {}
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(-MAX_HISTORY_ITEMS)));
+    } catch (e) {}
+  }
+
+  function showToast(label) {
+    if (!copyToastEl) return;
+    copyToastEl.textContent = label || 'Copied!';
+    copyToastEl.classList.add('show');
+    clearTimeout(copyToastTimer);
+    copyToastTimer = setTimeout(() => copyToastEl.classList.remove('show'), 1400);
+  }
 
   function triggerResultAnimation() {
     resultEl.classList.remove('bump');
@@ -96,7 +124,13 @@
     history.forEach(entry => {
       const div = document.createElement('div');
       div.className = 'history-item';
+      div.title = 'Click to reuse expression';
       div.textContent = entry;
+      div.addEventListener('click', () => {
+        const exprPart = entry.split(' = ')[0] || entry;
+        setExpressionText(exprPart);
+        isEvaluated = false;
+      });
       historyPanel.appendChild(div);
     });
     displayContainer.scrollTop = displayContainer.scrollHeight;
@@ -198,6 +232,8 @@
         resultEl.textContent = rounded;
         lastResult = rounded;
         history.push(`${expression} = ${rounded}`);
+        if (history.length > MAX_HISTORY_ITEMS) history.shift();
+        saveHistory();
         updateHistory();
       }
       isEvaluated = true;
@@ -247,6 +283,35 @@
   document.getElementById('btn-ac').addEventListener('click', clearAll);
   document.getElementById('btn-ce').addEventListener('click', clearOne);
   document.getElementById('btn-equals').addEventListener('click', calculate);
+
+  const ansBtn = document.getElementById('btn-ans');
+  if (ansBtn) {
+    ansBtn.addEventListener('click', () => {
+      if (lastResult !== null && isFinite(lastResult)) {
+        appendValue(String(lastResult));
+      } else {
+        showToast('No ANS yet');
+      }
+    });
+  }
+
+  const clearHistBtn = document.getElementById('btn-clear-history');
+  if (clearHistBtn) {
+    clearHistBtn.addEventListener('click', () => {
+      history.length = 0;
+      saveHistory();
+      updateHistory();
+      showToast('History cleared');
+    });
+  }
+
+  resultEl.addEventListener('click', () => {
+    const val = (resultEl.textContent || '').trim();
+    if (!val || val === 'Error' || val === 'Syntax Error') return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => showToast(`Copied ${val}`)).catch(() => {});
+    }
+  });
 
   // Ripple on all buttons
   document.querySelectorAll('.btn').forEach(btn => {
@@ -303,6 +368,8 @@
     startRealtimeColorLoop();
     updateClock();
     setInterval(updateClock, 1000);
+    loadHistory();
+    updateHistory();
     setExpressionText('');
   });
 

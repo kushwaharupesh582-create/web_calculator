@@ -240,12 +240,45 @@ body {
 .history-item {
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.45);
-  padding: 1px 4px;
+  padding: 2px 6px;
   border-radius: 4px;
   background: rgba(255, 215, 0, 0.05);
   max-width: 100%;
   text-align: right;
   word-break: break-all;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.history-item:hover {
+  background: rgba(255, 215, 0, 0.16);
+  color: var(--gold-glow);
+}
+
+.display-container {
+  position: relative;
+}
+
+.copy-toast {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-glow);
+  background: rgba(255, 215, 0, 0.14);
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  border-radius: 8px;
+  padding: 2px 8px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.copy-toast.show {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Expression line – display only, no focus/caret */
@@ -272,6 +305,7 @@ body {
   width: 100%;
   text-align: right;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .mode-bar {
@@ -333,7 +367,7 @@ body {
 .extended-keypad {
   grid-template-columns: repeat(4, 1fr);
   transition: all 0.5s var(--ease-spring);
-  max-height: 200px;
+  max-height: 240px;
   opacity: 1;
   transform: translateY(0) scaleY(1);
   transform-origin: top;

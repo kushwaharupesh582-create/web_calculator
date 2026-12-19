@@ -32,7 +32,8 @@
       <div class="display-container" id="display-container">
         <div class="history-panel" id="history-panel"></div>
         <div class="expression-line" id="expression" contenteditable="false" inputmode="none"></div>
-        <div class="result-line" id="result">0</div>
+        <div class="result-line" id="result" title="Click result to copy">0</div>
+        <div class="copy-toast" id="copy-toast" aria-live="polite">Copied!</div>
       </div>
 
       <!-- Mode Selector -->
@@ -55,6 +56,10 @@
         <button class="btn btn-sci" data-val="^" type="button">x^y</button>
         <button class="btn btn-sci" data-val="π" type="button">π</button>
         <button class="btn btn-sci" data-fn="sqrt" type="button">√</button>
+        <button class="btn btn-sci" data-val="(" type="button">(</button>
+        <button class="btn btn-sci" data-val=")" type="button">)</button>
+        <button class="btn btn-sci" id="btn-ans" type="button">ANS</button>
+        <button class="btn btn-sci" id="btn-clear-history" type="button" title="Clear calculation history">CLR H</button>
       </div>
 
       <!-- Main Keypad -->
